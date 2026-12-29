@@ -220,7 +220,10 @@ const Lottery = () => {
                 TEAM BOARDS
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {teams.map((team) => {
+                {(lotteryState.selectedTeams && lotteryState.selectedTeams.length > 0
+                  ? lotteryState.selectedTeams
+                  : teams
+                ).map((team) => {
                   const drafted = getDraftResults(team.index);
                   return (
                     <BracketPanel
