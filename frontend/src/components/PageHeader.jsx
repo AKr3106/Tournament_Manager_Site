@@ -27,7 +27,7 @@ export default function PageHeader({
             {eyebrow}
           </p>
         )}
-        <h1 className="font-display font-bold uppercase leading-[0.95] tracking-tight text-[3rem] sm:text-[4.5rem] lg:text-[5.5rem]">
+        <h1 className="font-display font-bold uppercase leading-[0.95] tracking-tight text-[2.25rem] sm:text-[3.5rem] xl:text-[5.5rem]">
           <TextReveal
             text={title}
             by="word"

@@ -53,6 +53,14 @@ const Hero = () => {
 
     const resize = () => {
       scene.resize(section.clientWidth, section.clientHeight);
+      const w = section.clientWidth;
+      if (w < 640) {
+        scene.setParams({ subjectScale: 0.72, subjectY: 0.52 });
+      } else if (w < 1280) {
+        scene.setParams({ subjectScale: 0.88, subjectY: 0.34 });
+      } else {
+        scene.setParams({ subjectScale: 1.08, subjectY: 0.08 });
+      }
     };
     resize();
 
@@ -265,7 +273,7 @@ const Hero = () => {
         {/* Middle Row */}
         <div className="flex-1 flex flex-col xl:flex-row xl:items-center xl:justify-between justify-end gap-8 md:gap-6 short:gap-4 py-6">
           {/* Left Rail: Identity */}
-          <div className="relative max-w-[26.0625rem] flex flex-col gap-6 xl:gap-[6.0625rem] short:gap-1 order-2 xl:order-1">
+          <div className="relative max-w-[26.0625rem] flex flex-col gap-5 xl:gap-[6.0625rem] short:gap-1 order-2 xl:order-1 bg-[var(--background)]/70 backdrop-blur-[4px] xl:bg-transparent xl:backdrop-blur-none p-3 sm:p-4 xl:p-0 rounded-lg">
             <div>
               <h1
                 className="font-display font-bold leading-[0.95] text-[var(--foreground)] max-w-[6em] text-[length:var(--type-display)] xl:text-[length:var(--type-impact)]"
@@ -313,7 +321,7 @@ const Hero = () => {
             style={{ opacity: 0, transform: "translateY(1.25rem)" }}
           >
             {/* Panel 1: Next Matchday / Live Lottery */}
-            <BracketPanel className="flex-1 md:flex-none">
+            <BracketPanel className="flex-1 md:flex-none bg-[var(--background)]/75 backdrop-blur-[4px] xl:bg-transparent xl:backdrop-blur-none">
               <p
                 className="uppercase font-medium leading-[0.9] tracking-[-0.02em] text-[var(--accent)] flex items-center gap-2"
                 style={{ fontSize: "var(--type-eyebrow)" }}
@@ -359,7 +367,7 @@ const Hero = () => {
             </BracketPanel>
 
             {/* Panel 2: Season Stats */}
-            <BracketPanel className="flex-1 md:flex-none">
+            <BracketPanel className="flex-1 md:flex-none bg-[var(--background)]/75 backdrop-blur-[4px] xl:bg-transparent xl:backdrop-blur-none">
               <p
                 className="uppercase font-medium leading-[0.9] tracking-[-0.02em] text-[var(--accent)]"
                 style={{ fontSize: "var(--type-eyebrow)" }}

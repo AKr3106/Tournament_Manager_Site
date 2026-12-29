@@ -361,10 +361,10 @@ export default function TournamentShort() {
       </div>
 
       {/* Chequered Dissolve Seam */}
-      <ChequeredDissolve carry="light" className="z-10" />
+      <ChequeredDissolve carry="light" className="z-10 !h-[18svh] lg:!h-[34svh]" />
 
       {/* Copy Column */}
-      <div className="relative z-20 min-h-[var(--season-h,100lvh)] flex flex-col justify-between gap-16 pt-[4.8611cqw] px-[1.5rem] sm:px-[var(--season-gutter)] pb-[2rem] sm:pb-[var(--season-gutter)]">
+      <div className="relative z-20 min-h-[var(--season-h,100lvh)] flex flex-col justify-between gap-10 lg:gap-16 pt-[20svh] lg:pt-[4.8611cqw] px-[1.5rem] sm:px-[var(--season-gutter)] pb-[2rem] sm:pb-[var(--season-gutter)]">
         {/* Left Rail */}
         <div className="max-w-xl">
           <h2

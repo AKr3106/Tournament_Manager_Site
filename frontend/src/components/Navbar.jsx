@@ -294,8 +294,8 @@ const Navbar = ({ embedded = false }) => {
             </button>
           </div>
 
-          <nav className="flex-1 flex flex-col justify-center">
-            <ul className="flex flex-col gap-4 sm:gap-6 list-none m-0 p-0">
+          <nav className="flex-1 flex flex-col justify-center overflow-y-auto py-4">
+            <ul className="flex flex-col gap-3 sm:gap-4 list-none m-0 p-0">
               {[
                 ...navLinks,
                 user
@@ -312,7 +312,7 @@ const Navbar = ({ embedded = false }) => {
                   <Link
                     to={item.to}
                     onClick={() => setIsOpen(false)}
-                    className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors duration-[150ms] text-[2.375rem] sm:text-[3.25rem]"
+                    className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors duration-[150ms] text-[1.625rem] sm:text-[2.25rem]"
                   >
                     {item.label}
                   </Link>
@@ -328,7 +328,7 @@ const Navbar = ({ embedded = false }) => {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground-muted)] hover:text-[var(--accent)] transition-colors duration-[150ms] text-[1.75rem] cursor-pointer"
+                    className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground-muted)] hover:text-[var(--accent)] transition-colors duration-[150ms] text-[1.25rem] sm:text-[1.5rem] cursor-pointer"
                   >
                     Logout
                   </button>

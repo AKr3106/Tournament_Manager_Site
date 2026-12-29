@@ -37,7 +37,7 @@ const Footer = () => {
                 RKM LEGACY LEAGUE // FOOTBALL SYSTEMS
               </p>
               <h2
-                className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground-on-dark)]"
+                className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground-on-dark)] break-words"
                 style={{ fontSize: "var(--type-impact)" }}
               >
                 <TextReveal
