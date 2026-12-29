@@ -608,12 +608,12 @@ export class HeroScene {
     footballMesh.renderOrder = 0;
     this.ballPivot.add(footballMesh);
 
-    // Outer metallic carbon Shell (dissolves with burn + cursor trail)
-    const shellGeo = new SphereGeometry(1.31, 48, 36);
+    // Outer dark-themed 32-panel stealth Football shell (dissolves with burn + cursor trail)
+    const shellGeo = new SphereGeometry(1.31, 96, 64);
     const shellMat = new MeshStandardMaterial({
-      color: 0x0e0f14,
-      metalness: 0.85,
-      roughness: 0.22,
+      color: 0xffffff,
+      metalness: 0.35,
+      roughness: 0.34,
       side: FrontSide,
       transparent: true,
       depthWrite: false,
@@ -622,20 +622,75 @@ export class HeroScene {
 
     shellMat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.revealUniforms);
+      shader.uniforms.uPentagons = { value: PENTAGON_CENTERS };
+      shader.uniforms.uHexagons = { value: HEXAGON_CENTERS };
+      shader.uniforms.uSeamAccent = { value: new Color(readToken("--accent")) };
+
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying vec4 vRevealClip;")
+        .replace("#include <common>", "#include <common>\nvarying vec4 vRevealClip;\nvarying vec3 vShellDir;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShellDir = normalize(position);")
         .replace("#include <project_vertex>", "#include <project_vertex>\nvRevealClip = gl_Position;");
       shader.fragmentShader = shader.fragmentShader
         .replace(
           "#include <common>",
           `#include <common>
            varying vec4 vRevealClip;
+           varying vec3 vShellDir;
+           uniform vec3 uPentagons[12];
+           uniform vec3 uHexagons[20];
+           uniform vec3 uSeamAccent;
            uniform float uIntro;
            uniform float uBurnStart;
            uniform float uBurnSoft;
            uniform float uBurnGlow;
            uniform vec3 uBurnColor;
            ${buildRevealDeclarations(this.samples)}`
+        )
+        .replace(
+          "#include <color_fragment>",
+          `#include <color_fragment>
+           vec3 sDir = normalize(vShellDir);
+           float sd1 = 10.0;
+           float sd2 = 10.0;
+           bool sIsPentagon = false;
+
+           for (int i = 0; i < 12; i++) {
+             float d = acos(clamp(dot(sDir, uPentagons[i]), -1.0, 1.0));
+             if (d < sd1) {
+               sd2 = sd1;
+               sd1 = d;
+               sIsPentagon = true;
+             } else if (d < sd2) {
+               sd2 = d;
+             }
+           }
+
+           for (int i = 0; i < 20; i++) {
+             float d = acos(clamp(dot(sDir, uHexagons[i]), -1.0, 1.0)) - 0.0747;
+             if (d < sd1) {
+               sd2 = sd1;
+               sd1 = d;
+               sIsPentagon = false;
+             } else if (d < sd2) {
+               sd2 = d;
+             }
+           }
+
+           float sGap = sd2 - sd1;
+           float sPanelMask = smoothstep(0.012, 0.026, sGap);
+           float sPillow = smoothstep(0.0, 0.08, sGap);
+
+           // Darker-themed stealth football: obsidian pentagons + dark charcoal-slate hexagons + cyan-tinted seams
+           vec3 sPentColor = vec3(0.022, 0.025, 0.032);
+           vec3 sHexColor = vec3(0.15, 0.175, 0.21);
+           vec3 sPanelColor = (sIsPentagon ? sPentColor : sHexColor) * mix(0.55, 1.0, sPillow);
+           vec3 sSeamColor = mix(vec3(0.01, 0.015, 0.02), uSeamAccent, 0.52);
+           diffuseColor.rgb = mix(sSeamColor, sPanelColor, sPanelMask);`
+        )
+        .replace(
+          "#include <roughnessmap_fragment>",
+          `#include <roughnessmap_fragment>
+           roughnessFactor = sIsPentagon ? 0.24 : 0.38;`
         )
         .replace(
           "#include <alphamap_fragment>",

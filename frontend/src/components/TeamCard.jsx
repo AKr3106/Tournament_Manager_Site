@@ -2,7 +2,7 @@ import BracketPanel from "./BracketPanel";
 
 const TeamCard = ({ teams = [] }) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 [@media(min-width:1024px)_and_(orientation:landscape)]:grid-cols-3 gap-6">
       {teams.map((team, idx) => (
         <BracketPanel
           key={idx}
@@ -28,13 +28,13 @@ const TeamCard = ({ teams = [] }) => {
               ? team.players.map((player, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between bg-[var(--surface-dark)] px-3 py-2.5 rounded-lg border border-[var(--border-on-dark)]"
+                    className="flex items-center justify-between gap-2 bg-[var(--surface-dark)] px-3 py-2.5 rounded-lg border border-[var(--border-on-dark)]"
                   >
-                    <span className="text-sm font-medium uppercase text-[var(--foreground-on-dark)] flex items-center gap-2 truncate">
-                      {player.name}
+                    <span className="min-w-0 text-sm font-medium uppercase text-[var(--foreground-on-dark)] flex items-center gap-2">
+                      <span className="truncate">{player.name}</span>
                       {player.isCaptain && (
-                        <span className="text-sm font-bold tracking-wider text-[var(--surface-black)] bg-[var(--accent)] px-1.5 py-0.5 uppercase">
-                          CPT
+                        <span className="shrink-0 text-sm font-bold tracking-wider text-[var(--surface-black)] bg-[var(--accent)] px-1.5 py-0.5 rounded-[3px] uppercase">
+                          (C)
                         </span>
                       )}
                     </span>

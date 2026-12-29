@@ -86,8 +86,7 @@ export default function PlayerPreview() {
         <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <p
-              className="font-medium tracking-[-0.02em] text-[var(--accent)] mb-3"
-              style={{ fontSize: "var(--type-eyebrow)" }}
+              className="font-medium tracking-[-0.02em] text-[var(--accent)] mb-3 text-[length:var(--type-eyebrow)] md:text-[20px] xl:text-[length:var(--type-eyebrow)]"
             >
               Draft Pool
             </p>
@@ -99,19 +98,18 @@ export default function PlayerPreview() {
             </h2>
           </div>
           <p
-            className="uppercase text-[var(--foreground-on-dark-muted)] max-w-sm leading-[1.2]"
-            style={{ fontSize: "var(--type-body)" }}
+            className="uppercase text-[var(--foreground-on-dark-muted)] max-w-sm leading-[1.25] text-[length:var(--type-body)] md:text-[20px] xl:text-[length:var(--type-body)]"
           >
-            EVERY REGISTERED PLAYER ENTERS THE COMMON LOTTERY POOL. NO PRE-STACKED ROSTERS.
+            30 REGISTERED PLAYER ENTERS THE COMMON LOTTERY POOL. NO PRE-STACKED ROSTERS.
           </p>
         </div>
 
-        {/* Timeline Rows with Center Rail */}
-        <div className="relative">
-          {/* Center Vertical Rail */}
+        {/* Timeline Rows with Rail (left-aligned pipeline on mobile, centered on md+) */}
+        <div className="relative pl-8 md:pl-0">
+          {/* Vertical Rail */}
           <div
             aria-hidden="true"
-            className="hidden md:block absolute left-1/2 top-0 bottom-0 w-[1px] -translate-x-1/2 bg-[var(--timeline-rail)]"
+            className="block absolute left-3 md:left-1/2 top-0 bottom-0 w-[1px] -translate-x-1/2 bg-[var(--timeline-rail)]"
           >
             <div
               ref={threadRef}
@@ -160,10 +158,15 @@ function TimelineRow({ row, idx, dimmed, onEnter, onLeave }) {
       ref={rowRef}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      className={`grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-16 py-8 border-b border-[var(--border-on-dark)]/50 transition-opacity duration-300 ${
+      className={`relative grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-16 py-6 md:py-8 border-b border-[var(--border-on-dark)]/50 transition-opacity duration-300 ${
         dimmed ? "opacity-35" : "opacity-100"
       }`}
     >
+      {/* Mobile Pipeline Node Tick */}
+      <span
+        aria-hidden="true"
+        className="md:hidden absolute -left-[22px] top-9 w-4 h-[1px] bg-[var(--accent)]/60"
+      />
       {/* Year / Tag side */}
       <div
         className={`flex items-center ${
@@ -191,8 +194,7 @@ function TimelineRow({ row, idx, dimmed, onEnter, onLeave }) {
       <div className={isLeft ? "" : "md:order-1 md:text-right"}>
         <div className="relative p-6 bg-[var(--timeline-fill)] rounded-lg border border-[var(--timeline-outline)] hover:border-[var(--accent)] transition-colors duration-200">
           <span
-            className="uppercase font-medium tracking-[-0.02em] text-[var(--accent)] block mb-2"
-            style={{ fontSize: "var(--type-eyebrow)" }}
+            className="uppercase font-medium tracking-[-0.02em] text-[var(--accent)] block mb-2 text-[length:var(--type-eyebrow)] md:text-[20px] xl:text-[length:var(--type-eyebrow)]"
           >
             {row.role} // {row.sub}
           </span>

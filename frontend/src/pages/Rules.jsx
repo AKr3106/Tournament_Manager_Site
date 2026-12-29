@@ -11,7 +11,7 @@ const Rules = () => {
     },
     {
       id: "02",
-      title: "MATCH DURATION (8+8 MINS)",
+      title: "MATCH DURATION (7+7 MINS)",
       english:
         "MATCHES WILL BE 16 MINUTES TOTAL (TWO 8-MINUTE HALVES). ABSOLUTELY NO TIME-WASTING OR DELAY DURING THE HALF-TIME TRANSITION.",
     },

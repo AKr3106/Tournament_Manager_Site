@@ -11,10 +11,9 @@ export default function ChamferButton({
 }) {
   const inner = (
     <span
-      className={`group relative inline-flex items-center justify-center gap-[0.8em] px-5 sm:px-[1.4em] max-w-full min-w-0 font-sans font-medium uppercase leading-[0.9] tracking-wide select-none transition-colors duration-[250ms] ${
+      className={`group relative inline-flex items-center justify-center gap-[0.8em] px-5 sm:px-[1.4em] max-w-full min-w-0 font-sans font-medium uppercase leading-[0.9] tracking-wide select-none transition-colors duration-[250ms] text-[clamp(15px,1.2vw,20px)] md:text-[20px] xl:text-[clamp(15px,1.2vw,20px)] ${
         fullWidth ? "w-full h-[3.25rem] sm:w-auto sm:min-w-[11em] sm:h-[2.5em]" : "w-auto sm:min-w-[11em] h-[2.75rem] sm:h-[2.5em]"
       } ${className}`}
-      style={{ fontSize: "clamp(15px, 1.2vw, 20px)" }}
     >
       <svg
         viewBox="0 0 220 50"

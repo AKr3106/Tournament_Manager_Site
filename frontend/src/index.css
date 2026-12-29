@@ -135,6 +135,23 @@ html {
   }
 }
 
+@media (min-width: 768px) and (max-width: 1279px) {
+  :root {
+    --type-eyebrow: 20px;
+    --type-body: 20px;
+    --type-label: 20px;
+    --type-lead: 20px;
+  }
+  .text-xs,
+  .text-sm,
+  .text-\[10px\],
+  .text-\[11px\],
+  .text-\[12px\] {
+    font-size: 20px;
+    line-height: 1.35;
+  }
+}
+
 @media (min-width: 1441px) and (max-width: 1920px) {
   [data-hero] {
     --hero-base: calc(1920 / 1440);

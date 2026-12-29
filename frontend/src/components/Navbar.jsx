@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import API_BASE from "../api";
 import { createSpring, getLenis, SPRING_CONFIGS } from "../lib/motion";
@@ -266,78 +267,86 @@ const Navbar = ({ embedded = false }) => {
         </button>
       </header>
 
-      {/* Full-screen Sheet (< xl) */}
-      {isOpen && (
-        <div
-          ref={sheetRef}
-          className="fixed inset-0 z-50 bg-[var(--background)] px-8 py-6 flex flex-col"
-          style={{ opacity: 0 }}
-        >
-          <div className="flex items-center justify-between">
-            <Link
-              to="/"
-              onClick={() => setIsOpen(false)}
-              aria-label="RKM Legacy League"
-              className="text-[var(--foreground)]"
+      {/* Half-screen Top Sheet + Blurred Backdrop (< xl) */}
+      {isOpen &&
+        createPortal(
+          <div
+            ref={sheetRef}
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 z-50 bg-[var(--foreground)]/25 backdrop-blur-md flex flex-col"
+            style={{ opacity: 0 }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full min-h-[50dvh] max-h-[65dvh] bg-[var(--background)] border-b border-[var(--border-muted)] shadow-2xl px-6 sm:px-8 py-5 flex flex-col justify-between rounded-b-2xl overflow-y-auto"
             >
-              <RkmCrest className="h-[2.25rem] w-auto" />
-            </Link>
-            <button
-              ref={closeBtnRef}
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close navigation menu"
-              className="relative w-8 h-8 flex items-center justify-center cursor-pointer"
-            >
-              <span className="absolute w-[1.5rem] h-[1px] bg-[var(--foreground)] rotate-45" />
-              <span className="absolute w-[1.5rem] h-[1px] bg-[var(--foreground)] -rotate-45" />
-            </button>
-          </div>
+              <div className="flex items-center justify-between">
+                <Link
+                  to="/"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="RKM Legacy League"
+                  className="text-[var(--foreground)]"
+                >
+                  <RkmCrest className="h-[2.25rem] w-auto" />
+                </Link>
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="relative w-8 h-8 flex items-center justify-center cursor-pointer"
+                >
+                  <span className="absolute w-[1.5rem] h-[1px] bg-[var(--foreground)] rotate-45" />
+                  <span className="absolute w-[1.5rem] h-[1px] bg-[var(--foreground)] -rotate-45" />
+                </button>
+              </div>
 
-          <nav className="flex-1 flex flex-col justify-center overflow-y-auto py-4">
-            <ul className="flex flex-col gap-3 sm:gap-4 list-none m-0 p-0">
-              {[
-                ...navLinks,
-                user
-                  ? { label: `Profile (${user.name})`, to: "/profile" }
-                  : { label: "Sign In", to: "/signin" },
-              ].map((item, idx) => (
-                <li
-                  key={item.to}
-                  ref={(node) => {
-                    itemRefs.current[idx] = node;
-                  }}
-                  style={{ opacity: 0, transform: "translateY(0.75rem)" }}
-                >
-                  <Link
-                    to={item.to}
-                    onClick={() => setIsOpen(false)}
-                    className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors duration-[150ms] text-[1.625rem] sm:text-[2.25rem]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-              {user && (
-                <li
-                  ref={(node) => {
-                    itemRefs.current[navLinks.length + 1] = node;
-                  }}
-                  style={{ opacity: 0, transform: "translateY(0.75rem)" }}
-                >
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground-muted)] hover:text-[var(--accent)] transition-colors duration-[150ms] text-[1.25rem] sm:text-[1.5rem] cursor-pointer"
-                  >
-                    Logout
-                  </button>
-                </li>
-              )}
-            </ul>
-          </nav>
-        </div>
-      )}
+              <nav className="flex-1 flex flex-col justify-center py-4">
+                <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:gap-y-4 list-none m-0 p-0">
+                  {[
+                    ...navLinks,
+                    user
+                      ? { label: `Profile (${user.name})`, to: "/profile" }
+                      : { label: "Sign In", to: "/signin" },
+                  ].map((item, idx) => (
+                    <li
+                      key={item.to}
+                      ref={(node) => {
+                        itemRefs.current[idx] = node;
+                      }}
+                      style={{ opacity: 0, transform: "translateY(0.75rem)" }}
+                    >
+                      <Link
+                        to={item.to}
+                        onClick={() => setIsOpen(false)}
+                        className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors duration-[150ms] text-[1.35rem] sm:text-[1.85rem] block truncate"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                  {user && (
+                    <li
+                      ref={(node) => {
+                        itemRefs.current[navLinks.length + 1] = node;
+                      }}
+                      style={{ opacity: 0, transform: "translateY(0.75rem)" }}
+                    >
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="font-display font-bold uppercase leading-[0.95] text-[var(--foreground-muted)] hover:text-[var(--accent)] transition-colors duration-[150ms] text-[1.2rem] sm:text-[1.5rem] cursor-pointer"
+                      >
+                        Logout
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </nav>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 };

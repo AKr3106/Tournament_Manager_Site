@@ -37,9 +37,9 @@ const Players = () => {
         subtitle={`MEET THE ${players.length} PLAYERS IN THE LIVE LOTTERY DRAFT POOL. FILTER BY POSITION OR SEARCH BY NAME.`}
       />
 
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 pt-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-5 sm:pt-10">
         {/* Filter and Search Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10 p-4 rounded-lg border border-[var(--border-muted)] bg-[var(--background)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-10 p-3 sm:p-4 rounded-lg border border-[var(--border-muted)] bg-[var(--background)]">
           <div className="flex flex-wrap gap-1">
             {["ALL", "FW", "DF", "GK"].map((pos) => {
               const labelMap = {
@@ -53,7 +53,7 @@ const Players = () => {
                   key={pos}
                   type="button"
                   onClick={() => setFilter(pos)}
-                  className={`px-4 py-2 text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                     filter === pos
                       ? "rounded-md bg-[var(--surface-black)] text-[var(--accent)]"
                       : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
@@ -70,7 +70,7 @@ const Players = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-2.5 bg-[var(--background)] rounded-lg border border-[var(--border-muted)] focus:border-[var(--accent)] text-sm uppercase text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none"
+              className="w-full px-3 py-2 sm:px-4 sm:py-2.5 bg-[var(--background)] rounded-lg border border-[var(--border-muted)] focus:border-[var(--accent)] text-xs sm:text-sm uppercase text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none"
               placeholder="SEARCH PLAYERS..."
             />
           </div>
@@ -78,7 +78,7 @@ const Players = () => {
 
         {/* Grid */}
         {filteredPlayers.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
             {filteredPlayers.map((player) => (
               <PlayerCard key={player.index} player={player} />
             ))}

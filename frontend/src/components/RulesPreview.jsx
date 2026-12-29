@@ -61,7 +61,7 @@ export default function RulesPreview() {
               className="uppercase leading-[1.25] text-[var(--foreground)] max-w-xl"
               style={{ fontSize: "var(--type-lead)" }}
             >
-              REPORT BY 5:00 PM SHARP. 16-MINUTE HIGH-INTENSITY MATCHES (8+8). STRICTLY NO PRE-STACKED ROSTERS — PURE FOOTBALL CHEMISTRY DECIDED ON THE TURF.
+              REPORT BY 5:00 PM SHARP. 14-MINUTE HIGH-INTENSITY MATCHES (7+7). STRICTLY NO PRE-STACKED ROSTERS — PURE FOOTBALL CHEMISTRY DECIDED ON THE TURF.
             </p>
             <div className="flex flex-wrap gap-4 pt-2">
               <ChamferButton to="/rules">READ FULL RULES</ChamferButton>
@@ -71,9 +71,9 @@ export default function RulesPreview() {
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
             {[
               { k: "5:00 PM", v: "REPORTING TIME" },
-              { k: "8 + 8 MIN", v: "MATCH DURATION" },
+              { k: "7 + 7 MIN", v: "MATCH DURATION" },
               { k: "5 A-SIDE", v: "ACTIVE ROSTER" },
-              { k: "ZERO", v: "OUTSIDE SPECTATORS" },
+              { k: "LIMITED", v: "OUTSIDE SPECTATORS" },
             ].map((item) => (
               <div
                 key={item.v}
