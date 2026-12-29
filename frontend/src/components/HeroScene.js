@@ -443,7 +443,6 @@ export class HeroScene {
 
     if (this._tier.coarsePointer) {
       this.parkPointer();
-      this.params.autoSweepAmount = 0.72;
     }
 
     void this.initScene();
