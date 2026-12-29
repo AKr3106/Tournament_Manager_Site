@@ -1,0 +1,463 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Link } from "react-router-dom";
+import API_BASE from "../api";
+import Navbar from "./Navbar";
+import LoadingVeil from "./LoadingVeil";
+import BracketPanel from "./BracketPanel";
+import ChamferButton from "./ChamferButton";
+import { HeroScene } from "./HeroScene";
+import { createSpring, SPRING_CONFIGS, subscribe } from "../lib/motion";
+import { TextReveal } from "../lib/useMotion";
+
+const Hero = () => {
+  const [lotteryActive, setLotteryActive] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [handover, setHandover] = useState(false);
+
+  const sectionRef = useRef(null);
+  const canvasRef = useRef(null);
+  const sceneRef = useRef(null);
+  const metaRefs = useRef([]);
+  const panelsRef = useRef(null);
+  const actionsRef = useRef(null);
+
+  // Poll lottery state
+  useEffect(() => {
+    const checkLotteryState = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/lottery/state`, { credentials: "include" });
+        const data = await res.json();
+        if (data.success && data.state) {
+          setLotteryActive(
+            data.state.status === "setup" || data.state.status === "running"
+          );
+        }
+      } catch {
+        // silent fallback
+      }
+    };
+    checkLotteryState();
+    const interval = setInterval(checkLotteryState, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Initialize WebGL HeroScene
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const section = sectionRef.current;
+    if (!canvas || !section) return;
+
+    const scene = new HeroScene(canvas);
+    sceneRef.current = scene;
+    scene.onReady = () => setSceneReady(true);
+
+    const resize = () => {
+      scene.resize(section.clientWidth, section.clientHeight);
+    };
+    resize();
+
+    let lastWidth = section.clientWidth;
+    let lastCoarse = scene.tier.coarsePointer;
+    const ro = new ResizeObserver(() => {
+      const w = section.clientWidth;
+      const coarseNow = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+      if (w !== lastWidth || coarseNow !== lastCoarse) {
+        lastWidth = w;
+        lastCoarse = coarseNow;
+        scene.retune();
+      }
+      resize();
+    });
+    ro.observe(section);
+
+    let inView = true;
+    let tail = 10;
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) tail = 10;
+    });
+    io.observe(section);
+
+    const unsubTick = subscribe(
+      (time) => {
+        if (document.hidden) return;
+        if (window.scrollY > window.innerHeight * 1.15) return;
+        if (!inView) {
+          if (tail <= 0) return;
+          tail -= 1;
+        }
+        scene.update(time);
+      },
+      () => scene.tier.frameInterval
+    );
+
+    const onPointerMove = (e) => {
+      if (!scene.tier.pointerEnabled) return;
+      scene.setPointer(
+        (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1,
+        (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1
+      );
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      unsubTick();
+      io.disconnect();
+      ro.disconnect();
+      scene.dispose();
+      sceneRef.current = null;
+    };
+  }, []);
+
+  const handleHandover = useCallback(() => {
+    setHandover(true);
+    sceneRef.current?.beginRise();
+  }, []);
+
+  // Entrance springs timed from handover
+  useEffect(() => {
+    if (!handover) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      metaRefs.current.forEach((n) => {
+        if (n) {
+          n.style.opacity = "1";
+          n.style.transform = "translateY(0)";
+        }
+      });
+      if (panelsRef.current) {
+        panelsRef.current.style.opacity = "1";
+        panelsRef.current.style.transform = "translateY(0)";
+      }
+      if (actionsRef.current) {
+        actionsRef.current.style.opacity = "1";
+        actionsRef.current.style.transform = "translateY(0)";
+      }
+      return;
+    }
+
+    const springs = [];
+
+    metaRefs.current.forEach((node, idx) => {
+      if (!node) return;
+      const sp = createSpring({
+        from: 0,
+        to: 1,
+        ...SPRING_CONFIGS.REVEAL,
+        precision: 0.005,
+        onUpdate: (v) => {
+          node.style.opacity = String(v);
+          node.style.transform = `translateY(${((1 - v) * 0.75).toFixed(4)}rem)`;
+        },
+      });
+      sp.setTarget(1, 180 + 260 + idx * 130);
+      springs.push(sp);
+    });
+
+    if (panelsRef.current) {
+      const sp = createSpring({
+        from: 0,
+        to: 1,
+        ...SPRING_CONFIGS.REVEAL,
+        precision: 0.005,
+        onUpdate: (v) => {
+          if (!panelsRef.current) return;
+          panelsRef.current.style.opacity = String(v);
+          panelsRef.current.style.transform = `translateY(${((1 - v) * 1.25).toFixed(4)}rem)`;
+        },
+      });
+      sp.setTarget(1, 900);
+      springs.push(sp);
+    }
+
+    if (actionsRef.current) {
+      const sp = createSpring({
+        from: 0,
+        to: 1,
+        ...SPRING_CONFIGS.REVEAL,
+        precision: 0.005,
+        onUpdate: (v) => {
+          if (!actionsRef.current) return;
+          actionsRef.current.style.opacity = String(v);
+          actionsRef.current.style.transform = `translateY(${((1 - v) * 1.25).toFixed(4)}rem)`;
+        },
+      });
+      sp.setTarget(1, 1500);
+      springs.push(sp);
+    }
+
+    return () => springs.forEach((s) => s.destroy());
+  }, [handover]);
+
+  const metaRows = [
+    {
+      label: "STUDENT REUNION CUP",
+      icon: (
+        <svg viewBox="0 0 18 14" className="w-[1.125rem] h-[0.875rem] shrink-0" aria-hidden="true">
+          <rect width="18" height="14" fill="var(--foreground)" />
+          <circle cx="9" cy="7" r="3.5" fill="var(--accent)" />
+        </svg>
+      ),
+    },
+    {
+      label: "SEASON 02_2026",
+      icon: (
+        <svg viewBox="0 0 16 16" className="w-[1rem] h-[1rem] shrink-0 text-[var(--accent)]" aria-hidden="true">
+          <path
+            d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2Z"
+            fill="currentColor"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: "6-TEAM LOTTERY LEAGUE",
+      icon: (
+        <svg viewBox="0 0 14 14" className="w-[0.875rem] h-[0.875rem] shrink-0 text-[var(--foreground)]" aria-hidden="true">
+          <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <polygon points="7,3.2 10.5,5.8 9.2,9.8 4.8,9.8 3.5,5.8" fill="currentColor" />
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <section
+      ref={sectionRef}
+      data-hero=""
+      className="relative isolate min-h-[100lvh] overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
+    >
+      {/* WebGL Canvas */}
+      <div
+        className="absolute inset-0 z-0 pointer-events-none"
+        style={{
+          transform: "translateZ(0)",
+          backfaceVisibility: "hidden",
+          willChange: "transform",
+        }}
+      >
+        <canvas ref={canvasRef} className="w-full h-full block" aria-hidden="true" />
+      </div>
+
+      {/* Mobile Copy Ramp (< xl) */}
+      <div
+        aria-hidden="true"
+        className="xl:hidden pointer-events-none absolute inset-x-0 bottom-0 h-[22%] z-10"
+        style={{
+          backgroundImage: `linear-gradient(to bottom,
+            color-mix(in srgb, var(--background) 0%, transparent) 0%,
+            color-mix(in srgb, var(--background) 6%, transparent) 26%,
+            color-mix(in srgb, var(--background) 20%, transparent) 46%,
+            color-mix(in srgb, var(--background) 45%, transparent) 64%,
+            color-mix(in srgb, var(--background) 74%, transparent) 80%,
+            color-mix(in srgb, var(--background) 93%, transparent) 91%,
+            var(--background) 100%)`,
+        }}
+      />
+
+      {/* Loading Veil */}
+      <LoadingVeil ready={sceneReady} onHandover={handleHandover} />
+
+      {/* Content Column */}
+      <div className="relative z-20 min-h-[100lvh] flex flex-col justify-between p-[1.5rem] sm:px-[2rem] short:py-3">
+        <Navbar embedded />
+
+        {/* Middle Row */}
+        <div className="flex-1 flex flex-col xl:flex-row xl:items-center xl:justify-between justify-end gap-8 md:gap-6 short:gap-4 py-6">
+          {/* Left Rail: Identity */}
+          <div className="relative max-w-[26.0625rem] flex flex-col gap-6 xl:gap-[6.0625rem] short:gap-1 order-2 xl:order-1">
+            <div>
+              <h1
+                className="font-display font-bold leading-[0.95] text-[var(--foreground)] max-w-[6em] text-[length:var(--type-display)] xl:text-[length:var(--type-impact)]"
+              >
+                <TextReveal
+                  text="Rkm Legacy League"
+                  by="word"
+                  stagger={110}
+                  delayIn={180}
+                  active={handover}
+                  mode="once"
+                  config={SPRING_CONFIGS.REVEAL}
+                  columnGap="0.28em"
+                  unitClassName="uppercase"
+                />
+              </h1>
+            </div>
+
+            <ul className="flex flex-col gap-[1rem] short:gap-1 list-none m-0 p-0">
+              {metaRows.map((row, idx) => (
+                <li
+                  key={row.label}
+                  ref={(n) => {
+                    metaRefs.current[idx] = n;
+                  }}
+                  className="flex items-center gap-[0.5rem] uppercase leading-[0.9]"
+                  style={{
+                    fontSize: "var(--type-lead)",
+                    opacity: 0,
+                    transform: "translateY(0.75rem)",
+                  }}
+                >
+                  {row.icon}
+                  <span>{row.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Right Rail: Two Bracket Panels */}
+          <div
+            ref={panelsRef}
+            data-hero-panels=""
+            className="hidden sm:flex flex-row md:flex-col flex-wrap gap-[2rem] md:w-[13.625rem] order-3 xl:order-2"
+            style={{ opacity: 0, transform: "translateY(1.25rem)" }}
+          >
+            {/* Panel 1: Next Matchday / Live Lottery */}
+            <BracketPanel className="flex-1 md:flex-none">
+              <p
+                className="uppercase font-medium leading-[0.9] tracking-[-0.02em] text-[var(--accent)] flex items-center gap-2"
+                style={{ fontSize: "var(--type-eyebrow)" }}
+              >
+                {lotteryActive && (
+                  <span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
+                )}
+                {lotteryActive ? "LOTTERY LIVE" : "NEXT MATCHDAY"}
+              </p>
+
+              <div className="mt-[1rem] flex md:block items-center justify-between gap-4">
+                <dl
+                  className="flex flex-col gap-[0.375rem] uppercase leading-[0.9] m-0"
+                  style={{ fontSize: "var(--type-body)" }}
+                >
+                  <dt className="font-bold">
+                    {lotteryActive ? "DRAFT ROOM" : "RKM ARENA"}
+                  </dt>
+                  <dd className="m-0 text-[var(--foreground)]">
+                    {lotteryActive ? "Live Draft" : "Main Pitch"}
+                  </dd>
+                  <dd className="m-0 text-[var(--foreground-muted)]">
+                    <time dateTime="2026">SEASON 2026</time>
+                  </dd>
+                </dl>
+
+                {/* Football Pitch Tactical Layout SVG */}
+                <svg
+                  data-hero-map=""
+                  viewBox="0 0 120 76"
+                  aria-hidden="true"
+                  className="w-[4.875rem] h-[3.125rem] md:mt-[1.75rem] text-[var(--foreground)]"
+                >
+                  <rect x="4" y="4" width="112" height="68" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                  <line x1="60" y1="4" x2="60" y2="72" stroke="currentColor" strokeWidth="1.2" />
+                  <circle cx="60" cy="38" r="11" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
+                  <circle cx="60" cy="38" r="2" fill="var(--accent)" />
+                  <rect x="4" y="20" width="16" height="36" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                  <rect x="100" y="20" width="16" height="36" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                  <path d="M22 38 Q42 18 60 38 T98 38" fill="none" stroke="var(--accent)" strokeWidth="1.2" strokeDasharray="3 3" />
+                </svg>
+              </div>
+            </BracketPanel>
+
+            {/* Panel 2: Season Stats */}
+            <BracketPanel className="flex-1 md:flex-none">
+              <p
+                className="uppercase font-medium leading-[0.9] tracking-[-0.02em] text-[var(--accent)]"
+                style={{ fontSize: "var(--type-eyebrow)" }}
+              >
+                SEASON STATS
+              </p>
+
+              <dl
+                data-hero-stats=""
+                className="mt-[1.5rem] grid grid-cols-3 gap-[1rem] sm:flex sm:w-[10.75rem] sm:justify-between m-0"
+              >
+                {[
+                  { label: "TEAMS", value: "06" },
+                  { label: "PLAYERS", value: "30" },
+                  { label: "TROPHY", value: "01" },
+                ].map((stat, idx) => (
+                  <div key={stat.label} className="text-center">
+                    <dt
+                      className="uppercase leading-[0.9] tracking-[-0.04em] whitespace-nowrap text-[var(--foreground)]"
+                      style={{ fontSize: "var(--type-eyebrow)" }}
+                    >
+                      {stat.label}
+                    </dt>
+                    <dd
+                      className="m-0 mt-2 font-display font-medium leading-[0.72] tracking-[-0.08em] text-[var(--foreground)]"
+                      style={{ fontSize: "var(--type-heading)" }}
+                    >
+                      <TextReveal
+                        text={stat.value}
+                        by="letter"
+                        stagger={26}
+                        delayIn={900 + idx * 90}
+                        active={handover}
+                        mode="forward"
+                        config={SPRING_CONFIGS.FIGURE}
+                        columnGap="0em"
+                        className="justify-center"
+                      />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </BracketPanel>
+          </div>
+        </div>
+
+        {/* Foot: Actions Row */}
+        <div
+          ref={actionsRef}
+          className="mt-[0.5rem] sm:mt-0 flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] items-center sm:items-end gap-[1rem] sm:gap-[2rem]"
+          style={{ opacity: 0, transform: "translateY(1.25rem)" }}
+        >
+          {/* Left: Rules / Highlights */}
+          <Link
+            to="/rules"
+            className="hidden sm:inline-flex items-center gap-[0.75rem] group justify-self-start"
+          >
+            <svg viewBox="0 0 32 32" className="w-[2rem] h-[2rem] shrink-0" aria-hidden="true">
+              <circle cx="16" cy="16" r="15" fill="none" stroke="var(--foreground)" strokeWidth="1.2" />
+              <polygon points="13,10 23,16 13,22" fill="var(--foreground)" className="group-hover:fill-[var(--accent)] transition-colors" />
+            </svg>
+            <span className="flex flex-col gap-[0.375rem] uppercase leading-[0.9]" style={{ fontSize: "var(--type-body)" }}>
+              <span className="font-medium group-hover:text-[var(--accent)] transition-colors">
+                MATCH RULES
+              </span>
+              <span className="text-[var(--foreground-muted)]">16:00 MIN</span>
+            </span>
+          </Link>
+
+          {/* Center: Chamfered CTA */}
+          <div className="w-full sm:w-auto flex justify-center">
+            <ChamferButton
+              to={lotteryActive ? "/lottery" : "/tournament"}
+              fullWidth
+            >
+              {lotteryActive ? "LOTTERY IS LIVE" : "VIEW TOURNAMENT"}
+            </ChamferButton>
+          </div>
+
+          {/* Right: Quick Links */}
+          <div
+            className="hidden sm:flex items-center justify-self-end gap-[2rem] xl:gap-[3.6875rem] uppercase leading-[0.9]"
+            style={{ fontSize: "var(--type-body)" }}
+          >
+            <Link to="/players" className="hover:text-[var(--accent)] transition-colors">
+              PLAYERS
+            </Link>
+            <Link to="/leaderboard" className="hover:text-[var(--accent)] transition-colors">
+              TABLE
+            </Link>
+            <Link to="/about" className="hover:text-[var(--accent)] transition-colors">
+              ABOUT
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Hero;

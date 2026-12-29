@@ -1,0 +1,20 @@
+# Ignore all environment files
+backend/.env
+**/.env
+**/.env.*
+
+# Ignore all node_modules folders
+**/node_modules/
+
+# Ignore production build outputs
+**/dist/
+**/build/
+
+# Ignore logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Ignore Hyperframes check/render cache
+brag-output/composition/.hyperframes/

@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+:root {
+  /* Tier 1 — raw tokens */
+  --raw-color-ice-50: #f7fafb;
+  --raw-color-ice-100: #ebeef1;
+  --raw-color-ice-200: #dfe5e9;
+  --raw-color-steel-400: #b6c1c8;
+  --raw-color-ink-950: #090a0b;
+  --raw-color-ink-900: #0e0f14;
+  --raw-color-ink-800: #1b1d24;
+  --raw-color-ink-700: #2a2d36;
+  --raw-color-ink-alpha-35: rgb(9 10 11 / 0.35);
+  --raw-color-slate-500: #7a7a7a;
+  --raw-color-slate-600: #4d4d4d;
+  --raw-color-slate-900: #1e1e1e;
+  --raw-color-cyan-400: #02d2e3;
+  --raw-color-cyan-alpha-25: rgb(2 210 227 / 0.25);
+  --raw-color-stone-600: #535450;
+  --raw-color-white-alpha-10: rgb(255 255 255 / 0.1);
+  --raw-color-white-alpha-20: rgb(255 255 255 / 0.2);
+  --raw-color-ink-alpha-08: rgb(9 10 11 / 0.08);
+  --raw-color-white-alpha-40: rgb(255 255 255 / 0.4);
+  --raw-color-white: #ffffff;
+  --raw-color-orange-500: #ff6b00;
+
+  --raw-font-size-96: 6rem;
+  --raw-font-size-70: 4.375rem;
+  --raw-font-size-52: 3.25rem;
+  --raw-font-size-38: 2.375rem;
+  --raw-font-size-20: 1.25rem;
+  --raw-font-size-18: 1.125rem;
+  --raw-font-size-16: 1rem;
+  --raw-font-size-14: 0.875rem;
+  --raw-font-size-12: 0.75rem;
+  --raw-font-size-55: 3.4375rem;
+  --raw-font-size-36: 2.25rem;
+
+  --raw-leading-95: 0.95;
+  --raw-leading-90: 0.9;
+  --raw-leading-72: 0.72;
+  --raw-leading-110: 1.1;
+  --raw-tracking-stat: -0.08em;
+  --raw-tracking-label: -0.04em;
+  --raw-tracking-eyebrow: -0.02em;
+
+  --raw-radius-16: 1rem;
+  --raw-radius-48: 3rem;
+  --raw-radius-100: 6.25rem;
+  --raw-duration-fast: 150ms;
+  --raw-duration-normal: 250ms;
+  --raw-duration-slow: 700ms;
+
+  /* Tier 2 — semantic roles */
+  --background: var(--raw-color-ice-50);
+  --foreground: var(--raw-color-ink-950);
+  --foreground-muted: var(--raw-color-ink-alpha-35);
+  --surface-dark: var(--raw-color-ink-900);
+  --surface-dark-raised: var(--raw-color-ink-800);
+  --surface-black: var(--raw-color-ink-950);
+  --surface-muted: var(--raw-color-ice-100);
+  --surface-soft: var(--raw-color-ice-200);
+  --foreground-on-dark: var(--raw-color-white);
+  --foreground-on-dark-muted: var(--raw-color-steel-400);
+  --foreground-on-dark-faint: var(--raw-color-white-alpha-40);
+  --border-muted: var(--raw-color-ice-200);
+  --border-on-dark: var(--raw-color-ink-700);
+  --map-dot: var(--raw-color-slate-500);
+  --map-grid: var(--raw-color-slate-600);
+  --map-grid-ghost: var(--raw-color-slate-900);
+  --map-mark: var(--raw-color-ice-50);
+  --timeline-outline: var(--raw-color-stone-600);
+  --timeline-fill: var(--raw-color-white-alpha-10);
+  --timeline-rail: var(--raw-color-white-alpha-20);
+  --paddock-contour: var(--raw-color-ink-alpha-08);
+  --footer-contour: var(--raw-color-white-alpha-10);
+  --accent: var(--raw-color-cyan-400);
+  --accent-muted: var(--raw-color-cyan-alpha-25);
+
+  --type-impact: max(var(--raw-font-size-96), 72px);
+  --type-display-lg: max(var(--raw-font-size-70), 56px);
+  --type-display: max(4.74rem, 56px);
+  --type-heading: max(2.82rem, 38px);
+  --type-title: max(1.68rem, 24px);
+  --type-lead: max(1.25rem, 19px);
+  --type-label: max(1.125rem, 16px);
+  --type-body: max(1rem, 16px);
+  --type-eyebrow: max(0.875rem, 14px);
+  --type-display-sm: max(var(--raw-font-size-55), 44px);
+  --type-year: max(2.82rem, 38px);
+
+  --leading-headline: 0.95;
+  --leading-flat: 0.9;
+  --leading-cap: 0.72;
+  --leading-display: 1.1;
+
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-plate: 700ms;
+
+  --ease-entrance: cubic-bezier(0.2, 0, 0, 1);
+  --ease-plate: cubic-bezier(0.33, 0, 0, 1);
+
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Oswald", Impact, sans-serif;
+}
+
+/* Root font-size bands */
+html {
+  font-size: 16px;
+}
+@media (max-width: 1920px) {
+  html {
+    font-size: 0.833333vw;
+  }
+}
+@media (max-width: 1440px) {
+  html {
+    font-size: clamp(15px, 1.111111vw, 18px);
+  }
+}
+@media (max-width: 1279px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1441px) and (max-width: 1920px) {
+  [data-hero] {
+    --hero-base: calc(1920 / 1440);
+    --type-impact: calc(6rem * var(--hero-base));
+    --type-display-lg: calc(4.375rem * var(--hero-base));
+    --type-display: calc(3.25rem * var(--hero-base));
+    --type-heading: calc(2.375rem * var(--hero-base));
+    --type-title: calc(1.25rem * var(--hero-base));
+    --type-lead: calc(1.125rem * var(--hero-base));
+    --type-label: calc(1rem * var(--hero-base));
+    --type-body: calc(0.875rem * var(--hero-base));
+    --type-eyebrow: calc(0.75rem * var(--hero-base));
+  }
+  [data-hero] [data-hero-panels] {
+    width: calc(13.625rem * var(--hero-base, 1));
+  }
+  [data-hero] [data-hero-stats] {
+    width: calc(10.75rem * var(--hero-base, 1));
+  }
+  [data-hero] [data-hero-map] {
+    height: calc(3.125rem * var(--hero-base, 1));
+    width: calc(4.875rem * var(--hero-base, 1));
+  }
+  [data-season] {
+    --season-base: calc(1920 / 1440);
+    --type-display-sm: calc(3.4375rem * var(--season-base));
+    --type-lead: calc(1.125rem * var(--season-base));
+    --type-body: calc(0.875rem * var(--season-base));
+    --type-eyebrow: calc(0.75rem * var(--season-base));
+  }
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  min-height: 100lvh;
+  margin: 0;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hide scrollbars */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-sans-tech {
+  font-family: var(--font-sans);
+}
+
+/* Season responsive cqw vars */
+[data-season] {
+  --season-gutter: max(2.2222cqw, var(--gutter-min, 0px));
+}
+@media (max-width: 1023px) {
+  [data-season] {
+    --gutter-min: 32px;
+    --type-min: 13px;
+    --copy-min-size: 17px;
+    --copy-min-w: 15rem;
+    --head-min: 6.6667cqw;
+    --plate-w: 277px;
+    --plate-h: 78px;
+    --plate-cell: 83px;
+    --plate-badge-gap: 11px;
+    --plate-globe-w: 37px;
+    --plate-globe-h: 23px;
+    --plate-stats-left: 16px;
+    --plate-stats-gap: 8px;
+    --plate-eyebrow: 12px;
+    --plate-body: 14px;
+  }
+}
+@media (max-width: 639px) {
+  [data-season] {
+    --head-min: 40px;
+    --head-air: 20px;
+    --season-h: 680px;
+  }
+}
+
+/* Short landscape phone media query */
+@media (max-height: 500px) {
+  .short\:py-3 {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+  .short\:gap-4 {
+    gap: 1rem;
+  }
+  .short\:gap-1 {
+    gap: 0.25rem;
+  }
+  .short\:mb-1 {
+    margin-bottom: 0.25rem;
+  }
+}

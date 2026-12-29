@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <path
+    d="M10 8H50L56 14V35C56 48 33 58 33 58C33 58 10 48 10 35V8Z"
+    fill="#090a0b"
+    stroke="#02d2e3"
+    stroke-width="2.5"
+  />
+  <circle cx="33" cy="30" r="13" stroke="#f7fafb" stroke-width="1.5" stroke-opacity="0.4" />
+  <polygon
+    points="33,21 41.5,27.2 38.2,37 27.8,37 24.5,27.2"
+    fill="#02d2e3"
+  />
+</svg>
