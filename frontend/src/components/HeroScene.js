@@ -74,12 +74,12 @@ export const getSceneTier = () => {
     reducedMotion,
     maxDpr: mobile ? 1 : name === "tablet" ? 1.25 : 1.5,
     frameInterval: name === "desktop" ? 0 : CAP_60,
-    pointerEnabled: !coarse && !reducedMotion,
+    pointerEnabled: !reducedMotion,
     antialias: name === "desktop",
     trailSamples: mobile ? 28 : name === "tablet" ? 44 : 72,
-    outline: !mobile,
-    reveal: !mobile,
-    freeze: reducedMotion || (mobile && saver),
+    outline: !reducedMotion,
+    reveal: !reducedMotion,
+    freeze: reducedMotion,
   };
 };
 
@@ -441,7 +441,10 @@ export class HeroScene {
     this.subjectGroup.add(this.ballPivot);
     this.scene.add(this.subjectGroup);
 
-    if (!this._tier.pointerEnabled) this.parkPointer();
+    if (this._tier.coarsePointer) {
+      this.parkPointer();
+      this.params.autoSweepAmount = 0.72;
+    }
 
     void this.initScene();
   }
@@ -831,12 +834,41 @@ export class HeroScene {
       this.trail.unshift(oldest);
     }
 
+    const autoEnabled =
+      p.autoSweepAmount > 0 && !this._tier.freeze && this.intro >= 1;
+    if (autoEnabled) {
+      const cycle = t % Math.max(p.autoSweepPeriod, 0.001);
+      const stroke = Math.max(p.autoSweepStroke, 0.05);
+      const leg = Math.floor(cycle / stroke) % 3;
+      const local = Math.min(1, (cycle % stroke) / stroke);
+      const eased = 1 - (1 - local) * (1 - local);
+      const pts = [
+        { x: -0.75, y: -0.5 },
+        { x: 0.72, y: -0.1 },
+        { x: -0.65, y: 0.25 },
+        { x: 0.75, y: 0.55 },
+      ];
+      const from = pts[leg];
+      const to = pts[leg + 1];
+      const sx = (from.x + (to.x - from.x) * eased) * p.autoSweepAmount;
+      const sy = (from.y + (to.y - from.y) * eased) * p.autoSweepAmount;
+      this.sweepPace = Math.min(1, Math.hypot(sx - this.sweepTrail[0].x, -sy - this.sweepTrail[0].y) / 0.03);
+      const oldSweep = this.sweepTrail.pop();
+      if (oldSweep) {
+        oldSweep.set(sx, -sy);
+        this.sweepTrail.unshift(oldSweep);
+      }
+    } else {
+      this.sweepPace *= 0.9;
+    }
+
     if (this.revealUniforms) {
       this.revealUniforms.uAspect.value = this.aspect;
       this.revealUniforms.uPace.value = this.pace;
       this.revealUniforms.uTime.value = t * p.revealSpeed;
       this.revealUniforms.uRevealMix.value = this.reveal;
       this.revealUniforms.uIntro.value = this.intro;
+      this.revealUniforms.uSweepPace.value = this.sweepPace;
       this.writeTrailBounds(
         this.trail,
         p.trailLength,
@@ -844,6 +876,14 @@ export class HeroScene {
         p.trailRadius,
         this.revealUniforms.uTrailMin.value,
         this.revealUniforms.uTrailMax.value
+      );
+      this.writeTrailBounds(
+        this.sweepTrail,
+        p.sweepLength,
+        p.sweepWarp,
+        p.sweepRadius,
+        this.revealUniforms.uSweepMin.value,
+        this.revealUniforms.uSweepMax.value
       );
     }
 

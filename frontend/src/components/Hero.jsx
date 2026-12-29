@@ -106,10 +106,24 @@ const Hero = () => {
         (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1
       );
     };
+    const onTouchMove = (e) => {
+      if (!scene.tier.pointerEnabled || !e.touches?.[0]) return;
+      const touch = e.touches[0];
+      scene.setPointer(
+        (touch.clientX / Math.max(window.innerWidth, 1)) * 2 - 1,
+        (touch.clientY / Math.max(window.innerHeight, 1)) * 2 - 1
+      );
+    };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerMove, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchstart", onTouchMove, { passive: true });
 
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerMove);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchstart", onTouchMove);
       unsubTick();
       io.disconnect();
       ro.disconnect();

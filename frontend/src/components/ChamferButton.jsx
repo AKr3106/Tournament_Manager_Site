@@ -29,7 +29,7 @@ export default function ChamferButton({
         <path
           d="M220 42L212.932 50H0V0H220V42Z"
           fill="var(--accent)"
-          className="origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-[250ms]"
+          className="origin-left scale-x-0 group-hover:scale-x-100 group-active:scale-x-100 transition-transform duration-[250ms]"
           style={{ transitionTimingFunction: "var(--ease-plate)" }}
         />
         <path
