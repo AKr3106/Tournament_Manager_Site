@@ -253,7 +253,7 @@ const Hero = () => {
     <section
       ref={sectionRef}
       data-hero=""
-      className="relative isolate min-h-[100lvh] overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
+      className="relative isolate min-h-[100svh] xl:min-h-[100lvh] overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
     >
       {/* WebGL Canvas */}
       <div
@@ -287,7 +287,7 @@ const Hero = () => {
       <LoadingVeil ready={sceneReady} onHandover={handleHandover} />
 
       {/* Content Column */}
-      <div className="relative z-20 min-h-[100lvh] flex flex-col justify-between p-4 [@media(max-width:639px)_and_(min-height:760px)]:pb-16 sm:p-[1.5rem] sm:px-[2rem] md:pb-8 lg:pb-12 xl:pb-[1.5rem] short:py-3">
+      <div className="relative z-20 min-h-[100svh] xl:min-h-[100lvh] flex flex-col justify-between p-4 [@media(max-width:639px)_and_(min-height:760px)]:pb-16 sm:p-[1.5rem] sm:px-[2rem] md:pb-5 lg:pb-6 xl:pb-[1.5rem] short:py-3">
         <Navbar embedded />
 
         {/* Middle Row */}
@@ -438,7 +438,7 @@ const Hero = () => {
         {/* Foot: Actions Row */}
         <div
           ref={actionsRef}
-          className="mt-2 sm:mt-0 flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] md:grid-cols-2 lg:grid-cols-[1fr_auto_1fr] items-center sm:items-end gap-2 sm:gap-[2rem] md:gap-y-4"
+          className="mt-2 sm:mt-0 flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] md:grid-cols-2 lg:grid-cols-[1fr_auto_1fr] items-center sm:items-end gap-2 sm:gap-[2rem] md:gap-y-3"
           style={{ opacity: 0, transform: "translateY(1.25rem)" }}
         >
           {/* Left: Rules / Highlights */}
